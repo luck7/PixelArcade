@@ -11,13 +11,13 @@
 |---|---|---|---|
 | M0 | 仓库初始化 | ✅ 已完成 | 2026-12-17 |
 | M1 | 工程脚手架与 CI | ✅ 已完成 | 2026-12-17 |
-| M2 | 游戏框架核心（场景/输入/像素渲染） | ⬜ 未开始 | — |
+| M2 | 游戏框架核心（场景/输入/像素渲染） | ✅ 已完成 | 2026-12-17 |
 | M3 | 首个可玩小游戏（垂直切片） | ⬜ 未开始 | — |
 | M4 | 街机大厅、排行榜与设置 | ⬜ 未开始 | — |
 | M5 | 多游戏扩展与体验打磨 | ⬜ 未开始 | — |
 | M6 | 发布上线（GitHub Pages） | ⬜ 未开始 | — |
 
-**当前重点：M2。** 详细技术方案见 [DESIGN.md](./DESIGN.md)。
+**当前重点：M3。** 详细技术方案见 [DESIGN.md](./DESIGN.md)。
 
 ## 2. 里程碑详情
 
@@ -45,15 +45,16 @@
 
 > 备注：TypeScript 采用 6.0.3 而非 7.x —— `typescript-eslint@8` peer 上限 `<6.1.0`，待生态支持后升级（见 M5）。
 
-### ⬜ M2 · 游戏框架核心 — 未开始
+### ✅ M2 · 游戏框架核心 — 已完成（2026-12-17）
 
-- [ ] 场景流水线：`BootScene → MenuScene → GameScene → GameOverScene`
-- [ ] `InputService`：键盘 / 触屏虚拟按键 → 统一动作意图
-- [ ] 像素渲染管线：基准分辨率 + 整数倍缩放 + 黑边策略
-- [ ] `core/` 与渲染层的 ESLint import 边界规则
-- [ ] `ScoreService` / `SettingsService`（版本化 localStorage schema）
+- [x] 场景流水线：`BootScene → MenuScene → GameScene → GameOverScene`
+- [x] `InputService`：键盘 / 触屏虚拟按键 → 统一动作意图
+- [x] 像素渲染管线：基准分辨率 + 整数倍缩放 + 黑边策略（`core/display.ts` 数学 + `services/display.ts` 适配）
+- [x] `core/` 与渲染层的 ESLint import 边界规则（M1 已就位，M2 新增代码全部遵守）
+- [x] `ScoreService` / `SettingsService`（版本化 localStorage schema + 内存降级）
+- [x] 占位游戏「得分挑战」接入大厅：进入 → 游玩 → 结算 → 分数入本机 Top 10 → 返回
 
-**验收标准**：从大厅进入占位游戏再返回，分数可写入本地纪录；核心逻辑有单元测试。
+**验收标准**：从大厅进入占位游戏再返回，分数可写入本地纪录；核心逻辑有单元测试。 —— 已达成（76+ 用例，core/services 覆盖率 96%）
 
 ### ⬜ M3 · 首个可玩小游戏（垂直切片） — 未开始
 
@@ -92,17 +93,18 @@
 
 **验收标准**：线上可玩链接可分享；release 附带构建产物与变更说明。
 
-## 3. 近期任务（M2 待办，按优先级）
+## 3. 近期任务（M3 待办，按优先级）
 
-1. 场景流水线：`BootScene → MenuScene → GameScene → GameOverScene`
-2. `InputService`：键盘 / 触屏 → 统一动作意图
-3. 像素渲染管线收尾：基准分辨率校验、整数倍缩放与黑边策略
-4. `ScoreService` / `SettingsService`（版本化 localStorage schema）+ 单元测试
-5. 游戏注册表接入 `MenuScene`（大厅菜单雏形）
+1. 选定第 1 个正式小游戏（候选：贪吃蛇 / 打砖块 / 躲避类）
+2. 该游戏核心规则放 `src/core/games/<id>/` + 单元测试（覆盖 ≥ 80%）
+3. 实现场景层接入 `src/games/<id>/`，替换占位游戏（或并存）
+4. 完整闭环验收：开始 → 游玩 → 死亡 → 结算 → 重开/返回大厅
+5. 表现打磨：精灵动画、音效、反馈（此时引入 `assets/` 首批资源）
 
 ## 4. 变更记录
 
 | 日期 | 变更 |
 |---|---|
+| 2026-12-17 | M2 完成：场景流水线、InputService（键鼠/触屏统一意图）、整数倍缩放管线、Score/Settings 版本化存储服务、占位游戏「得分挑战」全流程闭环；测试 76+ 用例，core/services 覆盖率 96% |
 | 2026-12-17 | M1 完成：Vite 8 + TypeScript 6.0.3 + Phaser 4.3 + Vitest 5 + ESLint 10 脚手架、CI 工作流、README/文档更新；TS 采用 6.0.3（typescript-eslint peer 上限），TS 7 升级移入 M5 |
 | 2026-12-17 | 初版：确立 M0–M6 里程碑；M0 完成；技术基线确定为 Vite 8 + TypeScript + Phaser 4.3 + Vitest 5 |

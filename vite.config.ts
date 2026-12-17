@@ -19,7 +19,13 @@ export default defineConfig({
     coverage: {
       provider: "v8",
       include: ["src/core/**", "src/services/**"],
-      exclude: ["**/*.gitkeep"],
+      exclude: [
+        // Platform adapters (Phaser/DOM) — not unit-testable in node;
+        // their math/logic lives in src/core (covered above).
+        "src/services/input.ts",
+        "src/services/display.ts",
+        "**/*.gitkeep",
+      ],
       thresholds: {
         lines: 80,
         functions: 80,

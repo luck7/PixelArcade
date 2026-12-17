@@ -117,13 +117,15 @@ PixelArcade/
 │   ├── config.ts           # Phaser.GameConfig（pixelArt、缩放模式等）
 │   ├── core/               # ★ 纯逻辑，不依赖 Phaser，单测主战场
 │   │   ├── registry.ts     # 小游戏注册表
-│   │   ├── score.ts        # 计分与纪录规则
+│   │   ├── score.ts        # 计分与 Top 10 规则
+│   │   ├── settings.ts     # 设置模型与校验
+│   │   ├── display.ts      # 基准分辨率与整数缩放数学
 │   │   └── games/<id>/     # 各小游戏的核心规则
 │   ├── scenes/             # Boot/Menu/GameOver 等通用场景
-│   ├── games/<id>/         # 各小游戏的 Phaser 场景与表现层
-│   ├── services/           # ScoreService / SettingsService / I18n
-│   └── ui/                 # 通用 UI 组件（按钮、计分板、对话框）
-├── tests/                  # Vitest 用例（镜像 src/core 结构）
+│   ├── games/              # 组合根（entries.ts 纯目录 + index.ts）与各游戏场景
+│   ├── services/           # ScoreService / SettingsService / InputService / 存储与显示适配
+│   └── ui/                 # 通用 UI 组件（触屏虚拟按键等）
+├── tests/                  # Vitest 用例（镜像 src/core 与 src/services 结构）
 └── docs/                   # 本目录
 ```
 

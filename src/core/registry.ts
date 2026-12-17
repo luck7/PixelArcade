@@ -10,6 +10,8 @@ export interface GameEntry {
   id: string;
   /** Display title shown in the arcade menu. */
   title: string;
+  /** Key of the Phaser scene that runs this game (menu starts it directly). */
+  sceneKey: string;
   /** Optional thumbnail asset path relative to the assets directory. */
   thumbnail?: string;
 }
@@ -27,6 +29,9 @@ export class GameRegistry {
     }
     if (entry.title.trim().length === 0) {
       throw new Error(`Game "${entry.id}" must have a non-empty title`);
+    }
+    if (entry.sceneKey.trim().length === 0) {
+      throw new Error(`Game "${entry.id}" must have a non-empty sceneKey`);
     }
     if (this.entries.has(entry.id)) {
       throw new Error(`Duplicate game id "${entry.id}"`);

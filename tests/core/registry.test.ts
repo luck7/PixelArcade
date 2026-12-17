@@ -8,7 +8,7 @@ describe("GameRegistry", () => {
     registry = new GameRegistry();
   });
 
-  const snake: GameEntry = { id: "snake", title: "贪吃蛇" };
+  const snake: GameEntry = { id: "snake", title: "贪吃蛇", sceneKey: "snake" };
 
   it("注册并读取游戏", () => {
     registry.register(snake);
@@ -19,7 +19,7 @@ describe("GameRegistry", () => {
 
   it("list 按注册顺序返回全部游戏", () => {
     registry.register(snake);
-    registry.register({ id: "brick", title: "打砖块" });
+    registry.register({ id: "brick", title: "打砖块", sceneKey: "brick" });
     expect(registry.list().map((g) => g.id)).toEqual(["snake", "brick"]);
   });
 
@@ -39,21 +39,28 @@ describe("GameRegistry", () => {
   it.each(["", "Snake", "my game", "-lead", "中文", "snake!"])(
     '拒绝非法 id "%s"',
     (id) => {
-      expect(() => registry.register({ id, title: "x" })).toThrow(
+      expect(() => registry.register({ id, title: "x", sceneKey: "s" })).toThrow(
         /Invalid game id/,
       );
     },
   );
 
   it("拒绝空白标题", () => {
-    expect(() => registry.register({ id: "pong", title: "   " })).toThrow(
+    expect(() => registry.register({ id: "pong", title: "   ", sceneKey: "pong" })).toThrow(
       /non-empty title/,
     );
     expect(registry.has("pong")).toBe(false);
   });
 
+  it("拒绝空白 sceneKey", () => {
+    expect(() => registry.register({ id: "pong", title: "乒乓", sceneKey: "" })).toThrow(
+      /non-empty sceneKey/,
+    );
+    expect(registry.has("pong")).toBe(false);
+  });
+
   it("允许 id 含数字与短横线", () => {
-    registry.register({ id: "space-invaders-2", title: "太空侵略者2" });
+    registry.register({ id: "space-invaders-2", title: "太空侵略者2", sceneKey: "siv2" });
     expect(registry.get("space-invaders-2")).toBeDefined();
   });
 });
