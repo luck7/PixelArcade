@@ -3,7 +3,7 @@
 > 版本：v0.1（初稿） · 更新日期：2026-12-17
 > 配套文档：[DESIGN.md](./DESIGN.md)（整体设计与架构） · [ROADMAP.md](./ROADMAP.md)（计划与进度）
 >
-> **当前状态**：M1 工程脚手架已落地（2026-12-17），本文即现行开发工作流；里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
+> **当前状态**：M1 脚手架与 M2 游戏框架核心已落地（2026-12-17），本文即现行开发工作流；里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 1. 环境要求
 
@@ -86,7 +86,8 @@ describe("snake collision", () => {
 
 ### 覆盖率
 
-- 目标：`src/core/` 与 `src/services/` 行覆盖 ≥ 80%（作为 CI 门禁的候选指标，见 ROADMAP M1）。
+- **CI 门禁**：`src/core/` 与 `src/services/` 行覆盖 ≥ 80%（配置于 `vite.config.ts`，未达标则 `npm run test:coverage` 失败）。当前约 96%。
+- 例外：`src/services/input.ts` 与 `src/services/display.ts` 是 Phaser/DOM 平台适配器，在 node 环境不可测，已从覆盖率统计排除——它们的逻辑（缩放数学、动作映射设计）尽量下沉到 `src/core/`。
 - 生成报告：`npm run test:coverage`（产物在 `coverage/`，已列入 `.gitignore`）。
 
 ## 5. 代码规范
