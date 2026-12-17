@@ -1,59 +1,106 @@
 import Phaser from "phaser";
-import { BASE_HEIGHT, BASE_WIDTH } from "../config";
+import { BASE_HEIGHT, BASE_WIDTH } from "../core/display";
+import { gameRegistry } from "../games/index";
+import { InputService } from "../services/input";
 
-const PATTERN_COLORS = [
-  0xff4d4d, 0xffd93d, 0x6bcb77, 0x4d96ff,
-  0xff9f43, 0x9b59b6, 0x1dd1a1, 0xf368e0,
-];
+const ITEM_SPACING = 22;
+const FIRST_ITEM_Y = 76;
 
 /**
- * M1 placeholder menu: renders a pixel test pattern to verify the
- * pixelArt pipeline (nearest-neighbour scaling + integer zoom).
+ * Arcade lobby: lists registered games, keyboard/tap to start (DESIGN.md §4).
+ * Adding a game never touches this scene — it iterates the registry.
  */
 export class MenuScene extends Phaser.Scene {
+  private inputService!: InputService;
+  private items: Phaser.GameObjects.Text[] = [];
+  private selected = 0;
+
   constructor() {
     super("Menu");
   }
 
   create(): void {
-    // Color test blocks (8 × 16px squares) — confirms crisp pixel edges.
-    const blockSize = 16;
-    const gap = 4;
-    const totalWidth = PATTERN_COLORS.length * blockSize + (PATTERN_COLORS.length - 1) * gap;
-    const startX = Math.floor((BASE_WIDTH - totalWidth) / 2);
-
-    PATTERN_COLORS.forEach((color, i) => {
-      this.add.rectangle(
-        startX + i * (blockSize + gap),
-        52,
-        blockSize,
-        blockSize,
-        color,
-      );
-    });
+    this.items = [];
+    this.selected = 0;
 
     this.add
-      .text(BASE_WIDTH / 2, 92, "PixelArcade", {
+      .text(BASE_WIDTH / 2, 32, "PixelArcade", {
         fontFamily: "monospace",
-        fontSize: "16px",
+        fontSize: "20px",
         color: "#ffffff",
       })
       .setOrigin(0.5);
-
     this.add
-      .text(BASE_WIDTH / 2, 114, "像素街机 · M1 scaffold OK", {
+      .text(BASE_WIDTH / 2, 52, "像素街机 · 选择游戏", {
         fontFamily: "monospace",
         fontSize: "8px",
         color: "#8888aa",
       })
       .setOrigin(0.5);
 
+    const entries = gameRegistry.list();
+    if (entries.length === 0) {
+      this.add
+        .text(BASE_WIDTH / 2, FIRST_ITEM_Y + 40, "暂无游戏，请先注册", {
+          fontFamily: "monospace",
+          fontSize: "10px",
+          color: "#666688",
+        })
+        .setOrigin(0.5);
+    }
+
+    entries.forEach((entry, index) => {
+      const item = this.add
+        .text(BASE_WIDTH / 2, FIRST_ITEM_Y + index * ITEM_SPACING, entry.title, {
+          fontFamily: "monospace",
+          fontSize: "12px",
+          color: "#aaaaaa",
+        })
+        .setOrigin(0.5)
+        .setInteractive({ useHandCursor: true });
+      item.on(Phaser.Input.Events.POINTER_DOWN, () => {
+        this.selected = index;
+        this.refreshHighlight();
+        this.startSelected();
+      });
+      this.items.push(item);
+    });
+    this.refreshHighlight();
+
     this.add
-      .text(BASE_WIDTH / 2, BASE_HEIGHT - 16, "v0.1.0-dev", {
-        fontFamily: "monospace",
-        fontSize: "8px",
-        color: "#555577",
-      })
+      .text(
+        BASE_WIDTH / 2,
+        BASE_HEIGHT - 26,
+        entries.length > 0 ? "↑↓ 选择 · Enter 开始 · 触屏可点按" : "",
+        { fontFamily: "monospace", fontSize: "8px", color: "#555577" },
+      )
       .setOrigin(0.5);
+
+    this.inputService = new InputService(this);
+    this.inputService.onPress("up", () => this.moveSelection(-1));
+    this.inputService.onPress("down", () => this.moveSelection(1));
+    this.inputService.onPress("confirm", () => this.startSelected());
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.inputService.destroy();
+    });
+  }
+
+  private moveSelection(delta: number): void {
+    if (this.items.length === 0) return;
+    this.selected = (this.selected + delta + this.items.length) % this.items.length;
+    this.refreshHighlight();
+  }
+
+  private refreshHighlight(): void {
+    this.items.forEach((item, index) => {
+      item.setColor(index === this.selected ? "#ffd93d" : "#aaaaaa");
+    });
+  }
+
+  private startSelected(): void {
+    const entry = gameRegistry.list()[this.selected];
+    if (!entry) return;
+    this.scene.start(entry.sceneKey);
   }
 }

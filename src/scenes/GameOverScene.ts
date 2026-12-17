@@ -1,0 +1,137 @@
+import Phaser from "phaser";
+import { BASE_HEIGHT, BASE_WIDTH } from "../core/display";
+import { InputService } from "../services/input";
+
+export interface GameOverPayload {
+  /** Scene key of the game to replay. */
+  sceneKey: string;
+  gameId: string;
+  title: string;
+  score: number;
+  /** 1-based leaderboard rank, or null when outside the top board. */
+  rank: number | null;
+  isRecord: boolean;
+}
+
+const FALLBACK: GameOverPayload = {
+  sceneKey: "demo",
+  gameId: "demo",
+  title: "得分挑战",
+  score: 0,
+  rank: null,
+  isRecord: false,
+};
+
+/**
+ * Shared settlement scene (DESIGN.md §4): shows the final score, writes
+ * nothing itself — the game scene persists the score before switching here.
+ */
+export class GameOverScene extends Phaser.Scene {
+  private payload: GameOverPayload = FALLBACK;
+  private inputService!: InputService;
+
+  constructor() {
+    super("GameOver");
+  }
+
+  init(data: Partial<GameOverPayload>): void {
+    this.payload = { ...FALLBACK, ...data };
+  }
+
+  create(): void {
+    const { title, score, rank, isRecord } = this.payload;
+
+    this.add
+      .text(BASE_WIDTH / 2, 40, "游戏结束", {
+        fontFamily: "monospace",
+        fontSize: "18px",
+        color: "#ffffff",
+      })
+      .setOrigin(0.5);
+    this.add
+      .text(BASE_WIDTH / 2, 62, title, {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        color: "#8888aa",
+      })
+      .setOrigin(0.5);
+
+    this.add
+      .text(BASE_WIDTH / 2, 92, `得分 ${score}`, {
+        fontFamily: "monospace",
+        fontSize: "16px",
+        color: "#ffd93d",
+      })
+      .setOrigin(0.5);
+
+    const rankLabel = rank === null ? "未进入 Top 10" : `第 ${rank} 名`;
+    this.add
+      .text(BASE_WIDTH / 2, 114, rankLabel, {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        color: "#aaaaaa",
+      })
+      .setOrigin(0.5);
+
+    if (isRecord) {
+      const record = this.add
+        .text(BASE_WIDTH / 2, 132, "★ 新纪录 ★", {
+          fontFamily: "monospace",
+          fontSize: "12px",
+          color: "#6bcb77",
+        })
+        .setOrigin(0.5);
+      this.tweens.add({
+        targets: record,
+        alpha: { from: 1, to: 0.35 },
+        duration: 500,
+        yoyo: true,
+        repeat: -1,
+      });
+    }
+
+    const replay = this.add
+      .text(BASE_WIDTH / 2 - 60, BASE_HEIGHT - 30, "再来一局", {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        color: "#ffd93d",
+      })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+    const menu = this.add
+      .text(BASE_WIDTH / 2 + 60, BASE_HEIGHT - 30, "返回大厅", {
+        fontFamily: "monospace",
+        fontSize: "10px",
+        color: "#aaaaaa",
+      })
+      .setOrigin(0.5)
+      .setInteractive({ useHandCursor: true });
+
+    replay.on(Phaser.Input.Events.POINTER_DOWN, () => this.replay());
+    menu.on(Phaser.Input.Events.POINTER_DOWN, () => this.backToMenu());
+
+    this.add
+      .text(BASE_WIDTH / 2, BASE_HEIGHT - 14, "Enter 重玩 · Esc 大厅", {
+        fontFamily: "monospace",
+        fontSize: "8px",
+        color: "#555577",
+      })
+      .setOrigin(0.5);
+
+    this.inputService = new InputService(this);
+    this.inputService.onPress("confirm", () => this.replay());
+    this.inputService.onPress("back", () => this.backToMenu());
+
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.inputService.destroy();
+    });
+  }
+
+  private replay(): void {
+    this.scene.start(this.payload.sceneKey);
+  }
+
+  private backToMenu(): void {
+    this.scene.start("Menu");
+  }
+}
