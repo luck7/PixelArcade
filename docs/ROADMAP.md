@@ -10,14 +10,14 @@
 | 里程碑 | 主题 | 状态 | 完成日期 |
 |---|---|---|---|
 | M0 | 仓库初始化 | ✅ 已完成 | 2026-12-17 |
-| M1 | 工程脚手架与 CI | ⬜ 未开始 | — |
+| M1 | 工程脚手架与 CI | ✅ 已完成 | 2026-12-17 |
 | M2 | 游戏框架核心（场景/输入/像素渲染） | ⬜ 未开始 | — |
 | M3 | 首个可玩小游戏（垂直切片） | ⬜ 未开始 | — |
 | M4 | 街机大厅、排行榜与设置 | ⬜ 未开始 | — |
 | M5 | 多游戏扩展与体验打磨 | ⬜ 未开始 | — |
 | M6 | 发布上线（GitHub Pages） | ⬜ 未开始 | — |
 
-**当前重点：M1。** 详细技术方案见 [DESIGN.md](./DESIGN.md)。
+**当前重点：M2。** 详细技术方案见 [DESIGN.md](./DESIGN.md)。
 
 ## 2. 里程碑详情
 
@@ -30,18 +30,20 @@
 
 **验收标准**：仓库可访问、许可明确、文档骨架就位 —— 已达成。
 
-### ⬜ M1 · 工程脚手架与 CI — 未开始
+### ✅ M1 · 工程脚手架与 CI — 已完成（2026-12-17）
 
-- [ ] `package.json` + 锁文件，固定依赖：Vite 8 / TypeScript 7 / Phaser 4.3 / Vitest 5 / ESLint 10
-- [ ] `vite.config.ts`、`tsconfig.json`（strict）、`eslint.config.js`、`index.html`
-- [ ] 目录结构落地：`src/`（main/config/core/scenes/games/services/ui）、`tests/`、`assets/`、`public/`
-- [ ] 基础命令可用：`dev` / `build` / `preview` / `test` / `typecheck` / `lint`
-- [ ] 一个空场景渲染出像素测试画面（验证 `pixelArt` 渲染配置）
-- [ ] CI：GitHub Actions 工作流（lint → typecheck → test → build）
-- [ ] 精简 `.gitignore`：补 `.DS_Store`、`Thumbs.db`、`.idea/`，删除与实际栈不符的条目
-- [ ] README 补全：项目简介、截图占位、快速开始、文档链接、License 说明
+- [x] `package.json` + 锁文件，固定依赖：Vite 8 / TypeScript 6.0 / Phaser 4.3 / Vitest 5 / ESLint 10
+- [x] `vite.config.ts`、`tsconfig.json`（strict）、`eslint.config.js`、`index.html`
+- [x] 目录结构落地：`src/`（main/config/core/scenes/games/services/ui）、`tests/`、`assets/`、`public/`
+- [x] 基础命令可用：`dev` / `build` / `preview` / `test` / `typecheck` / `lint`
+- [x] 一个空场景渲染出像素测试画面（验证 `pixelArt` 渲染配置）
+- [x] CI：GitHub Actions 工作流（lint → typecheck → test → build）
+- [x] 精简 `.gitignore`：补 `.DS_Store`、`Thumbs.db`、`.idea/`，删除与实际栈不符的条目
+- [x] README 补全：项目简介、截图占位、快速开始、文档链接、License 说明
 
 **验收标准**：`git clone` 后三条命令（`npm install && npm test && npm run build`）全绿；CI 在 PR 上强制通过。
+
+> 备注：TypeScript 采用 6.0.3 而非 7.x —— `typescript-eslint@8` peer 上限 `<6.1.0`，待生态支持后升级（见 M5）。
 
 ### ⬜ M2 · 游戏框架核心 — 未开始
 
@@ -77,6 +79,7 @@
 - [ ] 移动端触控体验走查与适配
 - [ ] 性能基准：桌面 60 FPS / 中端手机 ≥ 30 FPS；包体预算核对（DESIGN.md §8）
 - [ ] 按需启用动态 `import()` 游戏分包
+- [ ] 评估升级 TypeScript 7（待 `typescript-eslint` peer 支持 `>=7`）
 
 **验收标准**：≥ 3 个小游戏可稳定游玩；性能与包体达到 DESIGN.md §8 预算。
 
@@ -89,17 +92,17 @@
 
 **验收标准**：线上可玩链接可分享；release 附带构建产物与变更说明。
 
-## 3. 近期任务（M1 待办，按优先级）
+## 3. 近期任务（M2 待办，按优先级）
 
-1. 创建 `package.json` 与依赖锁定（Vite 8 / TS 7 / Phaser 4.3 / Vitest 5 / ESLint 10）
-2. 落地 `vite.config.ts`、`tsconfig.json`、`eslint.config.js`、`index.html`、`src/main.ts`
-3. 跑通 `npm run dev` 渲染像素测试画面
-4. 接入 Vitest，提交第一个核心逻辑用例
-5. 添加 GitHub Actions CI 工作流
-6. 精简 `.gitignore`、补全 README 快速开始
+1. 场景流水线：`BootScene → MenuScene → GameScene → GameOverScene`
+2. `InputService`：键盘 / 触屏 → 统一动作意图
+3. 像素渲染管线收尾：基准分辨率校验、整数倍缩放与黑边策略
+4. `ScoreService` / `SettingsService`（版本化 localStorage schema）+ 单元测试
+5. 游戏注册表接入 `MenuScene`（大厅菜单雏形）
 
 ## 4. 变更记录
 
 | 日期 | 变更 |
 |---|---|
-| 2026-12-17 | 初版：确立 M0–M6 里程碑；M0 完成；技术基线确定为 Vite 8 + TypeScript 7 + Phaser 4.3 + Vitest 5 |
+| 2026-12-17 | M1 完成：Vite 8 + TypeScript 6.0.3 + Phaser 4.3 + Vitest 5 + ESLint 10 脚手架、CI 工作流、README/文档更新；TS 采用 6.0.3（typescript-eslint peer 上限），TS 7 升级移入 M5 |
+| 2026-12-17 | 初版：确立 M0–M6 里程碑；M0 完成；技术基线确定为 Vite 8 + TypeScript + Phaser 4.3 + Vitest 5 |
