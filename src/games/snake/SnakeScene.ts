@@ -8,6 +8,7 @@ import {
   type SnakeState,
 } from "../../core/games/snake";
 import { playSfx } from "../../services/audio";
+import { t } from "../../services/i18n";
 import { InputService } from "../../services/input";
 import { finishGame } from "../../scenes/finishGame";
 import { scorePopup, shake } from "../../ui/fx";
@@ -50,13 +51,13 @@ export class SnakeScene extends Phaser.Scene {
       .rectangle(OX + (COLS * CELL) / 2, OY + (ROWS * CELL) / 2, COLS * CELL, ROWS * CELL)
       .setStrokeStyle(1, 0x333355);
 
-    this.scoreText = this.add.text(16, 6, "得分 0", {
+    this.scoreText = this.add.text(16, 6, t("hud.score", { n: 0 }), {
       fontFamily: "monospace",
       fontSize: "10px",
       color: "#ffffff",
     });
     this.add
-      .text(BASE_WIDTH - 16, 6, "贪吃蛇", { fontFamily: "monospace", fontSize: "10px", color: "#6bcb77" })
+      .text(BASE_WIDTH - 16, 6, t("game.snake"), { fontFamily: "monospace", fontSize: "10px", color: "#6bcb77" })
       .setOrigin(1, 0);
 
     this.foodRect = this.add
@@ -150,7 +151,7 @@ export class SnakeScene extends Phaser.Scene {
       this.foodRect.setVisible(false);
     }
 
-    this.scoreText.setText(`得分 ${this.state.score}`);
+    this.scoreText.setText(t("hud.score", { n: this.state.score }));
   }
 
   private finish(): void {

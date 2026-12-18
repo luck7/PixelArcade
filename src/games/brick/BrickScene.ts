@@ -17,6 +17,7 @@ import {
   type BrickState,
 } from "../../core/games/brick";
 import { playSfx } from "../../services/audio";
+import { t } from "../../services/i18n";
 import { InputService } from "../../services/input";
 import { finishGame } from "../../scenes/finishGame";
 import { scorePopup, shake } from "../../ui/fx";
@@ -46,12 +47,12 @@ export class BrickScene extends Phaser.Scene {
     this.brickRects = [];
     this.finished = false;
 
-    this.scoreText = this.add.text(16, 6, "得分 0", {
+    this.scoreText = this.add.text(16, 6, t("hud.score", { n: 0 }), {
       fontFamily: "monospace",
       fontSize: "10px",
       color: "#ffffff",
     });
-    this.livesText = this.add.text(BASE_WIDTH - 16, 6, "生命 3", {
+    this.livesText = this.add.text(BASE_WIDTH - 16, 6, t("hud.lives", { n: 3 }), {
       fontFamily: "monospace",
       fontSize: "10px",
       color: "#ff4d4d",
@@ -122,7 +123,7 @@ export class BrickScene extends Phaser.Scene {
     if (events.includes("life")) {
       playSfx(this, "hurt");
       shake(this, 150, 0.004);
-      this.livesText.setText(`生命 ${state.lives}`);
+      this.livesText.setText(t("hud.lives", { n: state.lives }));
     }
 
     if (events.includes("win")) {
@@ -141,7 +142,7 @@ export class BrickScene extends Phaser.Scene {
 
     this.paddleRect.x = state.paddleX;
     this.ballCircle.setPosition(state.ball.x, state.ball.y);
-    this.scoreText.setText(`得分 ${state.score}`);
+    this.scoreText.setText(t("hud.score", { n: state.score }));
   }
 
   /** Tiny brick debris: four squares flying out with tweens. */

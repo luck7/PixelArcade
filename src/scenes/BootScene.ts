@@ -1,4 +1,5 @@
 import Phaser from "phaser";
+import { t } from "../services/i18n";
 import { SOUNDS } from "../services/sounds";
 
 /**
@@ -12,7 +13,7 @@ export class BootScene extends Phaser.Scene {
 
   preload(): void {
     this.add
-      .text(this.scale.width / 2, this.scale.height / 2, "加载中...", {
+      .text(this.scale.width / 2, this.scale.height / 2, t("boot.loading"), {
         fontFamily: "monospace",
         fontSize: "10px",
         color: "#8888aa",
