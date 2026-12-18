@@ -5,10 +5,12 @@
  */
 import { GameRegistry } from "../core/registry";
 import { registerGames } from "./entries";
-import { DemoGameScene } from "./demo/DemoGameScene";
+import { BrickScene } from "./brick/BrickScene";
+import { DodgeScene } from "./dodge/DodgeScene";
+import { SnakeScene } from "./snake/SnakeScene";
 
 export const gameRegistry = new GameRegistry();
 registerGames(gameRegistry);
 
 /** Phaser scenes of all registered games — spread into GameConfig.scene. */
-export const gameScenes = [DemoGameScene];
+export const gameScenes = [SnakeScene, BrickScene, DodgeScene];

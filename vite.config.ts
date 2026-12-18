@@ -20,10 +20,12 @@ export default defineConfig({
       provider: "v8",
       include: ["src/core/**", "src/services/**"],
       exclude: [
-        // Platform adapters (Phaser/DOM) — not unit-testable in node;
-        // their math/logic lives in src/core (covered above).
+        // Platform/asset adapters (Phaser/DOM/asset URLs) — not unit-testable
+        // in node; their math/logic lives in src/core (covered above).
         "src/services/input.ts",
         "src/services/display.ts",
+        "src/services/audio.ts",
+        "src/services/sounds.ts",
         "**/*.gitkeep",
       ],
       thresholds: {

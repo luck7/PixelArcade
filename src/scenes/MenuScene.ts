@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { BASE_HEIGHT, BASE_WIDTH } from "../core/display";
 import { gameRegistry } from "../games/index";
+import { playSfx } from "../services/audio";
 import { InputService } from "../services/input";
 
 const ITEM_SPACING = 22;
@@ -101,6 +102,7 @@ export class MenuScene extends Phaser.Scene {
   private startSelected(): void {
     const entry = gameRegistry.list()[this.selected];
     if (!entry) return;
+    playSfx(this, "select");
     this.scene.start(entry.sceneKey);
   }
 }
