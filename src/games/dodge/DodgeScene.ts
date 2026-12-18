@@ -151,6 +151,7 @@ export class DodgeScene extends Phaser.Scene {
     const stars = this.state.stars;
     while (this.starRects.length < stars.length) {
       const star = this.add.rectangle(0, 0, 6, 6, STAR_COLOR).setDepth(11).setAngle(45);
+      this.starRects.push(star);
       this.tweens.add({
         targets: star,
         alpha: { from: 1, to: 0.55 },
