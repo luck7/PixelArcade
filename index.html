@@ -4,7 +4,7 @@
     <meta charset="UTF-8" />
     <meta
       name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <title>PixelArcade · 像素街机</title>
@@ -16,6 +16,13 @@
         height: 100%;
         background: #000;
         overflow: hidden;
+        /* Mobile: no pull-to-refresh, no rubber-band, no native gestures
+           stealing touches from the canvas. */
+        overscroll-behavior: none;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+        -webkit-tap-highlight-color: transparent;
       }
       #game-container {
         width: 100%;
@@ -23,10 +30,16 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        touch-action: none;
+        /* Keep the canvas clear of notches / home-indicator in any rotation. */
+        padding: env(safe-area-inset-top) env(safe-area-inset-right)
+          env(safe-area-inset-bottom) env(safe-area-inset-left);
+        box-sizing: border-box;
       }
       #game-container canvas {
         image-rendering: pixelated;
         image-rendering: crisp-edges;
+        touch-action: none;
       }
     </style>
   </head>

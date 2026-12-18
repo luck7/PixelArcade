@@ -36,7 +36,8 @@ export function createTouchControls(
 
 export class TouchControls {
   private readonly zones: Phaser.GameObjects.GameObject[] = [];
-  private readonly pressed = new Set<Action>();
+  /** action → ids of pointers currently holding it (multi-touch safe). */
+  private readonly held = new Map<Action, Set<number>>();
   private cleanedUp = false;
 
   constructor(
@@ -49,7 +50,7 @@ export class TouchControls {
     if (requested.includes("fire") || requested.includes("confirm")) {
       this.createActionButton(requested.includes("fire") ? "fire" : "confirm");
     }
-    scene.input.on(Phaser.Input.Events.POINTER_UP, this.releaseAll, this);
+    scene.input.on(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
   }
 
@@ -97,24 +98,54 @@ export class TouchControls {
     zone: Phaser.GameObjects.Rectangle | Phaser.GameObjects.Arc,
     action: Action,
   ): void {
-    zone.on(Phaser.Input.Events.POINTER_DOWN, () => {
-      this.pressed.add(action);
-      this.input.setVirtual(action, true);
+    zone.on(Phaser.Input.Events.POINTER_DOWN, (pointer: Phaser.Input.Pointer) => {
+      this.press(action, pointer.id);
+    });
+    // Sliding an already-down pointer INTO the zone (direction change without
+    // lifting) — Phaser only fires pointerover, not pointerdown, on drag-in.
+    zone.on(Phaser.Input.Events.POINTER_OVER, (pointer: Phaser.Input.Pointer) => {
+      if (pointer.isDown) this.press(action, pointer.id);
+    });
+    // Sliding out releases just this pointer's claim on the action.
+    zone.on(Phaser.Input.Events.POINTER_OUT, (pointer: Phaser.Input.Pointer) => {
+      this.release(action, pointer.id);
     });
   }
 
-  private releaseAll(): void {
-    for (const action of this.pressed) {
+  /** Global safety net: a pointer lifting anywhere releases its claims. */
+  private onPointerUp(pointer: Phaser.Input.Pointer): void {
+    for (const action of [...this.held.keys()]) {
+      this.release(action, pointer.id);
+    }
+  }
+
+  private press(action: Action, pointerId: number): void {
+    let ids = this.held.get(action);
+    if (!ids) {
+      ids = new Set<number>();
+      this.held.set(action, ids);
+    }
+    if (ids.size === 0) this.input.setVirtual(action, true);
+    ids.add(pointerId);
+  }
+
+  private release(action: Action, pointerId: number): void {
+    const ids = this.held.get(action);
+    if (!ids || !ids.delete(pointerId)) return;
+    if (ids.size === 0) {
+      this.held.delete(action);
       this.input.setVirtual(action, false);
     }
-    this.pressed.clear();
   }
 
   destroy(): void {
     if (this.cleanedUp) return;
     this.cleanedUp = true;
-    this.releaseAll();
-    this.scene.input.off(Phaser.Input.Events.POINTER_UP, this.releaseAll, this);
+    for (const action of this.held.keys()) {
+      this.input.setVirtual(action, false);
+    }
+    this.held.clear();
+    this.scene.input.off(Phaser.Input.Events.POINTER_UP, this.onPointerUp, this);
     this.scene.events.off(Phaser.Scenes.Events.SHUTDOWN, this.destroy, this);
     for (const zone of this.zones) zone.destroy();
     this.zones.length = 0;

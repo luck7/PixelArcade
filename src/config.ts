@@ -1,6 +1,5 @@
 import Phaser from "phaser";
 import { BASE_HEIGHT, BASE_WIDTH } from "./core/display";
-import { gameScenes } from "./games/index";
 import { BootScene } from "./scenes/BootScene";
 import { LeaderboardScene } from "./scenes/LeaderboardScene";
 import { GameOverScene } from "./scenes/GameOverScene";
@@ -19,5 +18,12 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     width: BASE_WIDTH,
     height: BASE_HEIGHT,
   },
-  scene: [BootScene, MenuScene, LeaderboardScene, SettingsScene, GameOverScene, ...gameScenes],
+  input: {
+    // Touch D-pad needs two pointers for diagonals (two thumbs) plus a
+    // spare — Phaser's default of 1 silently drops the second touch.
+    activePointers: 3,
+  },
+  // Game scenes are NOT listed here: BootScene loads them lazily as
+  // per-game chunks (src/games/scenes.ts) before the menu starts.
+  scene: [BootScene, MenuScene, LeaderboardScene, SettingsScene, GameOverScene],
 };
