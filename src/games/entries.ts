@@ -2,11 +2,12 @@
  * Pure game catalogue — no Phaser imports (unit-testable in node).
  * games/index.ts wires these entries into the runtime registry.
  */
-import type { GameEntry } from "../core/registry";
-import type { GameRegistry } from "../core/registry";
+import type { GameEntry, GameRegistry } from "../core/registry";
 
 export const GAME_ENTRIES: readonly GameEntry[] = [
-  { id: "demo", title: "得分挑战", sceneKey: "demo" },
+  { id: "snake", title: "贪吃蛇", sceneKey: "snake" },
+  { id: "brick", title: "打砖块", sceneKey: "brick" },
+  { id: "dodge", title: "陨石躲避", sceneKey: "dodge" },
 ];
 
 /** Register every catalogue entry into `registry` (validates ids/titles). */

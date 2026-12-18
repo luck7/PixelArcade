@@ -1,5 +1,6 @@
 import Phaser from "phaser";
 import { BASE_HEIGHT, BASE_WIDTH } from "../core/display";
+import { playSfx } from "../services/audio";
 import { InputService } from "../services/input";
 
 export interface GameOverPayload {
@@ -14,9 +15,9 @@ export interface GameOverPayload {
 }
 
 const FALLBACK: GameOverPayload = {
-  sceneKey: "demo",
-  gameId: "demo",
-  title: "得分挑战",
+  sceneKey: "snake",
+  gameId: "snake",
+  title: "贪吃蛇",
   score: 0,
   rank: null,
   isRecord: false,
@@ -128,10 +129,12 @@ export class GameOverScene extends Phaser.Scene {
   }
 
   private replay(): void {
+    playSfx(this, "select");
     this.scene.start(this.payload.sceneKey);
   }
 
   private backToMenu(): void {
+    playSfx(this, "select");
     this.scene.start("Menu");
   }
 }

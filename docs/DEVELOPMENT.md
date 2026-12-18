@@ -3,7 +3,7 @@
 > 版本：v0.1（初稿） · 更新日期：2026-12-17
 > 配套文档：[DESIGN.md](./DESIGN.md)（整体设计与架构） · [ROADMAP.md](./ROADMAP.md)（计划与进度）
 >
-> **当前状态**：M1 脚手架与 M2 游戏框架核心已落地（2026-12-17），本文即现行开发工作流；里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
+> **当前状态**：M1 脚手架、M2 游戏框架核心与 M3 三款正式游戏已落地（2026-12-18），本文即现行开发工作流；里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 1. 环境要求
 
@@ -87,7 +87,7 @@ describe("snake collision", () => {
 ### 覆盖率
 
 - **CI 门禁**：`src/core/` 与 `src/services/` 行覆盖 ≥ 80%（配置于 `vite.config.ts`，未达标则 `npm run test:coverage` 失败）。当前约 96%。
-- 例外：`src/services/input.ts` 与 `src/services/display.ts` 是 Phaser/DOM 平台适配器，在 node 环境不可测，已从覆盖率统计排除——它们的逻辑（缩放数学、动作映射设计）尽量下沉到 `src/core/`。
+- 例外：`src/services/` 下的平台与资源适配器（`input.ts`、`display.ts`、`audio.ts`、`sounds.ts`）依赖 Phaser/DOM/资源 URL，在 node 环境不可测，已从覆盖率统计排除——它们的逻辑（缩放数学、动作映射设计）尽量下沉到 `src/core/`。
 - 生成报告：`npm run test:coverage`（产物在 `coverage/`，已列入 `.gitignore`）。
 
 ## 5. 代码规范
@@ -101,7 +101,7 @@ describe("snake collision", () => {
 
 - 源资源统一放根目录 `assets/`（`sprites/`、`audio/`、`tilemaps/`），构建时经 Vite 管线处理；`public/` 只放 favicon 等原样拷贝文件。
 - **像素美术**：设计基准分辨率固定（如 320×180），**只做整数倍缩放**；导出 PNG，不带半透明锯齿杂边。
-- **音频**：同时提供 `.ogg` 与 `.mp3` 双格式以覆盖各浏览器；提交前用工具压缩，单个音效建议 ≤ 100KB。
+- **音频**：短音效当前使用程序生成的 WAV（`assets/audio/`，8-bit 街机风格，单个 ≤ 22KB）；引入正式音乐/长音效时改用 `.ogg` + `.mp3` 双格式。提交前用工具压缩。
 - 二进制资源会增大仓库体积：单文件 > 5MB 时优先考虑压缩或 Git LFS（在 ROADMAP 中跟踪）。
 
 ## 7. Git 分支与 PR 流程

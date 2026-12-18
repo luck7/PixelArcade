@@ -7,12 +7,15 @@ describe("game catalogue (entries)", () => {
     const registry = new GameRegistry();
     registerGames(registry);
     expect(registry.size).toBe(GAME_ENTRIES.length);
-    expect(registry.size).toBeGreaterThan(0);
+    expect(registry.size).toBe(3); // 贪吃蛇 / 打砖块 / 陨石躲避
   });
 
-  it("M2 占位游戏在目录中且字段完整", () => {
-    const demo = GAME_ENTRIES.find((entry) => entry.id === "demo");
-    expect(demo).toEqual({ id: "demo", title: "得分挑战", sceneKey: "demo" });
+  it("M3 三款正式游戏都在目录中且字段完整", () => {
+    expect(GAME_ENTRIES).toEqual([
+      { id: "snake", title: "贪吃蛇", sceneKey: "snake" },
+      { id: "brick", title: "打砖块", sceneKey: "brick" },
+      { id: "dodge", title: "陨石躲避", sceneKey: "dodge" },
+    ]);
   });
 
   it("id 与 sceneKey 唯一", () => {
