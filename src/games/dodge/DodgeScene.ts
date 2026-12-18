@@ -9,6 +9,7 @@ import {
   type FallingRect,
 } from "../../core/games/dodge";
 import { playSfx } from "../../services/audio";
+import { t } from "../../services/i18n";
 import { InputService } from "../../services/input";
 import { finishGame } from "../../scenes/finishGame";
 import { scorePopup, shake } from "../../ui/fx";
@@ -41,12 +42,12 @@ export class DodgeScene extends Phaser.Scene {
     this.starRects = [];
     this.finished = false;
 
-    this.scoreText = this.add.text(16, 6, "得分 0", {
+    this.scoreText = this.add.text(16, 6, t("hud.score", { n: 0 }), {
       fontFamily: "monospace",
       fontSize: "10px",
       color: "#ffffff",
     });
-    this.timeText = this.add.text(BASE_WIDTH - 16, 6, "时间 0s", {
+    this.timeText = this.add.text(BASE_WIDTH - 16, 6, t("hud.time", { n: 0 }), {
       fontFamily: "monospace",
       fontSize: "10px",
       color: "#1dd1a1",
@@ -126,8 +127,8 @@ export class DodgeScene extends Phaser.Scene {
     this.syncStars();
     this.playerBody.setPosition(state.playerX, state.playerY);
     this.playerGlow.setPosition(state.playerX, state.playerY + PLAYER_SIZE / 2 + 2);
-    this.scoreText.setText(`得分 ${state.score}`);
-    this.timeText.setText(`时间 ${Math.floor(state.elapsed / 1000)}s`);
+    this.scoreText.setText(t("hud.score", { n: state.score }));
+    this.timeText.setText(t("hud.time", { n: Math.floor(state.elapsed / 1000) }));
   }
 
   private syncFalling(

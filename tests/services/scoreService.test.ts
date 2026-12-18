@@ -69,4 +69,27 @@ describe("ScoreService", () => {
   it("未上榜游戏返回空数组", () => {
     expect(service.getScores("never-played")).toEqual([]);
   });
+
+  it("clearGame 清除指定游戏纪录并持久化", () => {
+    service.addScore("demo", 100, 1);
+    service.addScore("snake", 200, 2);
+    expect(service.clearGame("demo")).toBe(true);
+    expect(service.getScores("demo")).toEqual([]);
+    expect(service.getScores("snake")).toHaveLength(1); // 其他游戏不受影响
+    expect(new ScoreService(backend).getScores("demo")).toEqual([]); // 持久
+  });
+
+  it("clearGame 对不存在的纪录返回 false", () => {
+    expect(service.clearGame("never-played")).toBe(false);
+  });
+
+  it("clearGame 拒绝空 id", () => {
+    expect(() => service.clearGame("")).toThrow(/gameId/);
+  });
+
+  it("清榜后再得分重新开始", () => {
+    service.addScore("demo", 100, 1);
+    service.clearGame("demo");
+    expect(service.addScore("demo", 5, 2)).toEqual({ rank: 1, isRecord: true });
+  });
 });

@@ -60,4 +60,16 @@ export class ScoreService {
     this.save(data);
     return { rank, isRecord };
   }
+
+  /** Wipe one game's leaderboard. Returns false when there was nothing to wipe. */
+  clearGame(gameId: string): boolean {
+    if (typeof gameId !== "string" || gameId.trim().length === 0) {
+      throw new Error("clearGame: gameId must be a non-empty string");
+    }
+    const data = this.load();
+    if (!(gameId in data)) return false;
+    delete data[gameId];
+    this.save(data);
+    return true;
+  }
 }

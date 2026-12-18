@@ -2,8 +2,10 @@ import Phaser from "phaser";
 import { BASE_HEIGHT, BASE_WIDTH } from "./core/display";
 import { gameScenes } from "./games/index";
 import { BootScene } from "./scenes/BootScene";
+import { LeaderboardScene } from "./scenes/LeaderboardScene";
 import { GameOverScene } from "./scenes/GameOverScene";
 import { MenuScene } from "./scenes/MenuScene";
+import { SettingsScene } from "./scenes/SettingsScene";
 
 export const gameConfig: Phaser.Types.Core.GameConfig = {
   type: Phaser.AUTO,
@@ -17,5 +19,5 @@ export const gameConfig: Phaser.Types.Core.GameConfig = {
     width: BASE_WIDTH,
     height: BASE_HEIGHT,
   },
-  scene: [BootScene, MenuScene, GameOverScene, ...gameScenes],
+  scene: [BootScene, MenuScene, LeaderboardScene, SettingsScene, GameOverScene, ...gameScenes],
 };

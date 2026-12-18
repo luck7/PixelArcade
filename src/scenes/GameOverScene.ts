@@ -1,6 +1,7 @@
 import Phaser from "phaser";
 import { BASE_HEIGHT, BASE_WIDTH } from "../core/display";
 import { playSfx } from "../services/audio";
+import { t, tOr } from "../services/i18n";
 import { InputService } from "../services/input";
 
 export interface GameOverPayload {
@@ -43,14 +44,14 @@ export class GameOverScene extends Phaser.Scene {
     const { title, score, rank, isRecord } = this.payload;
 
     this.add
-      .text(BASE_WIDTH / 2, 40, "游戏结束", {
+      .text(BASE_WIDTH / 2, 40, t("gameover.title"), {
         fontFamily: "monospace",
         fontSize: "18px",
         color: "#ffffff",
       })
       .setOrigin(0.5);
     this.add
-      .text(BASE_WIDTH / 2, 62, title, {
+      .text(BASE_WIDTH / 2, 62, tOr(`game.${this.payload.gameId}`, title), {
         fontFamily: "monospace",
         fontSize: "10px",
         color: "#8888aa",
@@ -58,14 +59,14 @@ export class GameOverScene extends Phaser.Scene {
       .setOrigin(0.5);
 
     this.add
-      .text(BASE_WIDTH / 2, 92, `得分 ${score}`, {
+      .text(BASE_WIDTH / 2, 92, t("hud.score", { n: score }), {
         fontFamily: "monospace",
         fontSize: "16px",
         color: "#ffd93d",
       })
       .setOrigin(0.5);
 
-    const rankLabel = rank === null ? "未进入 Top 10" : `第 ${rank} 名`;
+    const rankLabel = rank === null ? t("gameover.noRank") : t("gameover.rank", { n: rank });
     this.add
       .text(BASE_WIDTH / 2, 114, rankLabel, {
         fontFamily: "monospace",
@@ -76,7 +77,7 @@ export class GameOverScene extends Phaser.Scene {
 
     if (isRecord) {
       const record = this.add
-        .text(BASE_WIDTH / 2, 132, "★ 新纪录 ★", {
+        .text(BASE_WIDTH / 2, 132, t("gameover.record"), {
           fontFamily: "monospace",
           fontSize: "12px",
           color: "#6bcb77",
@@ -92,7 +93,7 @@ export class GameOverScene extends Phaser.Scene {
     }
 
     const replay = this.add
-      .text(BASE_WIDTH / 2 - 60, BASE_HEIGHT - 30, "再来一局", {
+      .text(BASE_WIDTH / 2 - 60, BASE_HEIGHT - 30, t("gameover.replay"), {
         fontFamily: "monospace",
         fontSize: "10px",
         color: "#ffd93d",
@@ -100,7 +101,7 @@ export class GameOverScene extends Phaser.Scene {
       .setOrigin(0.5)
       .setInteractive({ useHandCursor: true });
     const menu = this.add
-      .text(BASE_WIDTH / 2 + 60, BASE_HEIGHT - 30, "返回大厅", {
+      .text(BASE_WIDTH / 2 + 60, BASE_HEIGHT - 30, t("gameover.menu"), {
         fontFamily: "monospace",
         fontSize: "10px",
         color: "#aaaaaa",
@@ -112,7 +113,7 @@ export class GameOverScene extends Phaser.Scene {
     menu.on(Phaser.Input.Events.POINTER_DOWN, () => this.backToMenu());
 
     this.add
-      .text(BASE_WIDTH / 2, BASE_HEIGHT - 14, "Enter 重玩 · Esc 大厅", {
+      .text(BASE_WIDTH / 2, BASE_HEIGHT - 14, t("gameover.hint"), {
         fontFamily: "monospace",
         fontSize: "8px",
         color: "#555577",

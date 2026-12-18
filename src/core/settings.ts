@@ -49,3 +49,18 @@ export function normalizeSettings(raw: unknown): Settings {
     language: normalizeLanguage(input.language, DEFAULT_SETTINGS.language),
   };
 }
+
+/** Volume quantisation for UI steppers (25% steps). */
+export const VOLUME_STEP = 0.25;
+
+/**
+ * Step a volume by `dir` (+1 / -1) on the 0/25/50/75/100% grid.
+ * Non-finite input starts from the default. Result stays in [0, 1].
+ */
+export function stepVolume(current: number, dir: 1 | -1): number {
+  const base = Number.isFinite(current)
+    ? Math.round(current / VOLUME_STEP) * VOLUME_STEP
+    : DEFAULT_SETTINGS.masterVolume;
+  const next = base + dir * VOLUME_STEP;
+  return Math.min(1, Math.max(0, Math.round(next * 100) / 100));
+}

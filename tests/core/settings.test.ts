@@ -3,6 +3,7 @@ import {
   DEFAULT_SETTINGS,
   SUPPORTED_LANGUAGES,
   normalizeSettings,
+  stepVolume,
 } from "../../src/core/settings";
 
 describe("normalizeSettings", () => {
@@ -46,5 +47,29 @@ describe("normalizeSettings", () => {
       ...DEFAULT_SETTINGS,
       muted: true,
     });
+  });
+});
+
+describe("stepVolume", () => {
+  it("按 25% 网格步进", () => {
+    expect(stepVolume(0, 1)).toBe(0.25);
+    expect(stepVolume(0.25, 1)).toBe(0.5);
+    expect(stepVolume(0.5, -1)).toBe(0.25);
+  });
+
+  it("边界钳制在 [0, 1]", () => {
+    expect(stepVolume(1, 1)).toBe(1);
+    expect(stepVolume(0, -1)).toBe(0);
+    expect(stepVolume(1, -1)).toBe(0.75);
+  });
+
+  it("非网格上的当前值先对齐到网格", () => {
+    expect(stepVolume(0.3, 1)).toBe(0.5); // 0.3 → 0.25 → +0.25
+    expect(stepVolume(0.9, -1)).toBe(0.75); // 0.9 → 1.0 → -0.25
+  });
+
+  it("非法输入回退默认网格", () => {
+    expect(stepVolume(Number.NaN, 1)).toBe(1); // 默认 1 → 钳制
+    expect(stepVolume(Number.NaN, -1)).toBe(0.75);
   });
 });
