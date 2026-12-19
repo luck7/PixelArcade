@@ -3,7 +3,7 @@
 > 版本：v0.1（初稿） · 更新日期：2026-12-17
 > 配套文档：[DESIGN.md](./DESIGN.md)（整体设计与架构） · [ROADMAP.md](./ROADMAP.md)（计划与进度）
 >
-> **当前状态**：M1–M5 已落地（脚手架、框架核心、三款游戏、大厅/排行榜/设置与 i18n、M5 触控走查/性能基准/游戏分包，2026-12-18），本文即现行开发工作流；里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
+> **当前状态**：M0–M6 全部完成（2026-12-19）—— 已上线 [GitHub Pages](https://luck7.github.io/PixelArcade/)，push main 自动部署（`deploy-pages.yml`）；本文即现行开发工作流，里程碑进度见 [ROADMAP.md](./ROADMAP.md)。
 
 ## 1. 环境要求
 
