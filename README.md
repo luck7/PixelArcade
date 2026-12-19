@@ -3,14 +3,41 @@
 
 基于浏览器的像素风街机游戏合集：多个小型街机游戏 + 本地排行榜 + 统一设置。纯前端构建，开箱即玩。
 
-**现已收录**：贪吃蛇 · 打砖块 · 陨石躲避（本地 Top 10 排行榜，支持键盘与触屏）
+**🎮 [在线试玩](https://luck7.github.io/PixelArcade/)** · **现已收录**：贪吃蛇 · 打砖块 · 陨石躲避（本地 Top 10 排行榜，支持键盘与触屏）
 
 **技术栈**：Vite 8 · TypeScript 6 · Phaser 4 · Vitest 5 · ESLint 10
 
+## 试玩
+
+![陨石躲避试玩](docs/assets/gameplay.gif)
+
 ## 截图
 
-<!-- TODO(M5): 补充三款游戏的实际截图/动图 -->
-_（待补充截图/动图）_
+| 大厅 | 贪吃蛇 | 打砖块 | 陨石躲避 |
+| :---: | :---: | :---: | :---: |
+| ![大厅](docs/assets/menu.png) | ![贪吃蛇](docs/assets/snake.png) | ![打砖块](docs/assets/brick.png) | ![陨石躲避](docs/assets/dodge.png) |
+
+> 截图包含触屏虚拟按键；桌面端检测到无触摸时自动隐藏，使用键盘操作。
+
+## 架构
+
+```mermaid
+flowchart LR
+  subgraph 输入
+    K[键盘] --> I
+    T[触屏虚拟按键] --> I
+    I[InputService<br/>统一动作意图]
+  end
+  I --> S[当前 GameScene<br/>Phaser 场景]
+  S --> C["src/core/ 纯游戏逻辑<br/>状态机 · 碰撞 · 计分（可单测）"]
+  C --> S
+  S --> R[渲染 / 音效 / 震屏特效]
+  S --> SC[ScoreService<br/>localStorage 版本化存档]
+  B[BootScene] -->|动态 import 分包| S
+  M[大厅 / 排行榜 / 设置] --> S
+```
+
+核心原则：**渲染与逻辑分离** —— `src/core/` 是与引擎无关的纯函数游戏逻辑（162 项单测覆盖），Phaser 场景只负责渲染、输入与音效；新增游戏只需一个条目 + 一个场景模块，不改框架核心（见 [DESIGN.md §9](docs/DESIGN.md)）。
 
 ## 快速开始
 
